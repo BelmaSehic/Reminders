@@ -1,0 +1,59 @@
+/* Global tokens + base for the Reminders scheduling console.
+   Flat, hairline-ruled utility surface — no gradients, no shadows, no glow. */
+:root {
+  --paper: #e7e8ea;   /* app background — calm neutral light grey */
+  --surface: #ffffff; /* working surfaces */
+  --ink: #1b1b1e;     /* primary text + the single interactive color */
+  --muted: #61626a;   /* secondary text */
+  --faint: #8d8e96;   /* tertiary / placeholders */
+  --line: #d8d9dd;    /* hairlines on paper */
+  --line-strong: #c5c6cc;
+
+  /* status — muted, used only as small marks and labels, never as fills */
+  --wait: #9a6a16;    /* scheduled */
+  --ok: #2f7a4f;      /* sent */
+  --err: #b03a36;     /* failed */
+
+  /* one typeface everywhere — Manrope; the "mono" alias keeps tabular data aligned */
+  --font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

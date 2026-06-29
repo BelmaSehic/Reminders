@@ -1,0 +1,138 @@
+<div class="console">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Reminders</h1>
+      <span class="tagline">Scheduling console</span>
+    </div>
+
+    <div class="clock" aria-label="Current local time in Bosnia and Herzegovina">
+      <span class="clock-label">Sarajevo · BiH</span>
+      <span class="clock-time">{{ clockTime }}</span>
+      <span class="clock-date">{{ clockDate }}</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel create">
+      <div class="panel-head">
+        <h2>New reminder</h2>
+        <p class="hint">Schedule a message to fire automatically.</p>
+      </div>
+
+      <form class="form" (ngSubmit)="createReminder()">
+        <label class="field">
+          <span class="field-label">Message</span>
+          <textarea
+            name="message"
+            [(ngModel)]="message"
+            rows="3"
+            placeholder="Check API gateway logs"></textarea>
+        </label>
+
+        <div class="field">
+          <span class="field-label">Send at <em>local time → stored as UTC</em></span>
+          <div class="presets">
+            <button type="button" (click)="quickIn(15)">+15 min</button>
+            <button type="button" (click)="quickIn(60)">+1 hour</button>
+            <button type="button" (click)="quickIn(180)">+3 hours</button>
+            <button type="button" (click)="quickAt(9)">Next 09:00</button>
+          </div>
+          <input name="sendAt" type="datetime-local" [(ngModel)]="sendAt" />
+          @if (sendPreview) {
+            <span class="preview">{{ sendPreview }}</span>
+          }
+        </div>
+
+        <label class="field">
+          <span class="field-label">Email <em>optional — empty delivers to console log</em></span>
+          <input name="email" type="email" [(ngModel)]="email" placeholder="test@example.com" />
+        </label>
+
+        @if (errorMessage) {
+          <p class="banner error" role="alert">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" />
+              <path d="M8 4.8v4" />
+              <path d="M8 11.1h.01" />
+            </svg>
+            <span>{{ errorMessage }}</span>
+          </p>
+        }
+        @if (successMessage) {
+          <p class="banner success" role="status">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" />
+              <path d="M5.3 8.1l1.9 1.9 3.5-3.8" />
+            </svg>
+            <span>{{ successMessage }}</span>
+          </p>
+        }
+
+        <button class="submit" type="submit" [disabled]="isLoading">
+          {{ isLoading ? 'Scheduling…' : 'Schedule reminder' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel queue">
+      <div class="panel-head row">
+        <div>
+          <h2>Queue</h2>
+          <p class="hint">Newest first · resolves against system time.</p>
+        </div>
+        <div class="counts">
+          <span class="count"><b>{{ scheduledCount }}</b> scheduled</span>
+          <span class="count"><b>{{ sentCount }}</b> sent</span>
+          <button class="ghost" type="button" (click)="refresh()" aria-label="Refresh queue">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" />
+              <path d="M13.5 2.5V5H11" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      @if (reminders.length === 0) {
+        <div class="empty">
+          <p>No reminders scheduled.</p>
+          <p class="empty-sub">Create one and watch it tick down to delivery.</p>
+        </div>
+      } @else {
+        <ul class="list">
+          @for (r of reminders; track r.id) {
+            <li
+              class="item"
+              [class.is-sent]="r.status === 'Sent'"
+              [class.is-failed]="r.status === 'Failed'"
+              [class.is-due]="isDue(r)">
+              <span class="signal" [attr.data-status]="r.status" aria-hidden="true"></span>
+
+              <div class="item-main">
+                <p class="item-msg">{{ r.message }}</p>
+                <div class="item-meta">
+                  <span class="stamp">{{ stamp(r.sendAt) }}</span>
+                  <span class="sep">·</span>
+                  <span class="chan">{{ channel(r) }}</span>
+                </div>
+              </div>
+
+              <div class="item-side">
+                <span class="status" [attr.data-status]="r.status">{{ r.status }}</span>
+                <span class="rel">{{ relative(r) }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </main>
+
+  <footer class="footnote">
+    <span>{{ reminders.length }} total</span>
+    <span class="sep">·</span>
+    <span>delivery polled every 10s</span>
+  </footer>
+</div>
